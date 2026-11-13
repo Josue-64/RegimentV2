@@ -1,0 +1,702 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Whole page */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+
+  background-color: #2d2d30;
+
+  color: #d4d4d4;
+
+  min-height: 100vh;
+}
+
+/* All links */
+a {
+  text-decoration: none;
+}
+
+/* Navbar */
+
+/* Top bar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 20px 30px;
+
+  background-color: #333333;
+}
+
+/* Logo text */
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+}
+
+/* Nav links */
+nav a {
+  color: white;
+  margin-left: 20px;
+}
+
+/* Nav link hover */
+nav a:hover {
+  color: #0e639c;
+}
+
+/* Main Content */
+
+/* Page content area */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+
+  padding: 40px 20px;
+}
+
+/* Hero box */
+
+/* Big box at the top */
+.hero {
+  padding: 40px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  
+
+  border-radius: 10px;
+}
+
+/* Hero title */
+.hero h1 {
+  font-size: 32px;
+  color: #569cd6;
+
+  margin-bottom: 15px;
+}
+
+/* Hero paragraph */
+.hero p {
+  font-size: 16px;
+  line-height: 1.6;
+
+  margin-bottom: 20px;
+}
+
+/* Get started button */
+.button {
+  display: inline-block;
+
+  padding: 12px 24px;
+
+  background-color: #0e639c;
+  color: #d4d4d4;
+  font-weight: bold;
+
+  border-radius: 5px;
+}
+
+/* Button hover */
+.button:hover {
+  background-color: #1177bb;
+}
+
+/* Feature boxes */
+
+/* Row holding the 4 boxes */
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  margin-top: 30px;
+}
+
+/* Single feature box */
+.feature {
+  flex: 1;
+  min-width: 200px;
+
+  padding: 20px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+}
+
+/* Feature title */
+.feature h2 {
+  font-size: 18px;
+  color: #569cd6;
+
+  margin-bottom: 10px;
+}
+
+/* Feature text */
+.feature p {
+  color: #9da0a6;
+  line-height: 1.5;
+}
+
+/* Workout Builder Page */
+
+/* Page title */
+.pageTitle {
+  font-size: 32px;
+  color: #569cd6;
+
+  margin-bottom: 15px;
+}
+
+/* Message under the title */
+.message {
+  color: #9da0a6;
+
+  min-height: 24px;
+  margin-bottom: 15px;
+}
+
+/* Holds the two boxes side by side */
+.builder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Catalog box and workout box */
+.builderBox {
+  flex: 1;
+  min-width: 300px;
+
+  padding: 20px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+}
+
+/* Box titles */
+.builderBox h2 {
+  font-size: 18px;
+  color: #569cd6;
+
+  margin-bottom: 10px;
+}
+
+/* Search box and muscle filter */
+.filters {
+  display: flex;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+/* All the text boxes and dropdowns */
+.builderBox input,
+.builderBox select {
+  width: 100%;
+
+  padding: 10px;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 5px;
+
+  font-size: 14px;
+}
+
+/* Scrolling list of exercises */
+#catalogList,
+#routineList {
+  max-height: 320px;
+  overflow-y: auto;
+
+  margin: 10px 0 15px 0;
+}
+
+/* One exercise row */
+.exerciseItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+
+  background-color: #2d2d30;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 5px;
+
+  margin-bottom: 8px;
+}
+
+/* Exercise name */
+.exerciseName {
+  font-weight: bold;
+}
+
+/* Muscle, machine, grip */
+.exerciseDetails {
+  font-size: 13px;
+  color: #9da0a6;
+}
+
+/* Add and Remove buttons */
+.smallBtn {
+  padding: 6px 12px;
+
+  background-color: #0e639c;
+  color: #d4d4d4;
+  font-weight: bold;
+
+  border: none;
+  border-radius: 5px;
+
+  cursor: pointer;
+}
+
+/* Small button hover */
+.smallBtn:hover {
+  background-color: #1177bb;
+}
+
+/* Remove button */
+.removeBtn {
+  background-color: #3c3c3c;
+}
+
+/* Custom exercise title */
+.customTitle {
+  margin-top: 25px;
+}
+
+/* Custom exercise form */
+.customForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Buttons that are not links */
+button.button {
+  border: none;
+
+  font-size: 16px;
+
+  cursor: pointer;
+}
+
+/* Community Page */
+
+/* Share a workout box */
+.postBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 20px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+
+  margin-bottom: 20px;
+}
+
+/* Share box title */
+.postBox h2 {
+  font-size: 18px;
+  color: #569cd6;
+}
+
+/* Text boxes on this page */
+.postBox input,
+.searchBar {
+  width: 100%;
+
+  padding: 10px;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 5px;
+
+  font-size: 14px;
+}
+
+/* Search box above the posts */
+.searchBar {
+  margin-bottom: 20px;
+}
+
+/* One post */
+.post {
+  padding: 20px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+
+  margin-bottom: 20px;
+}
+
+/* Picture and name at the top of a post */
+.postTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 12px;
+}
+
+/* Round letter picture */
+.avatar {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+
+  border-radius: 50%;
+}
+
+/* Person's name */
+.postAuthor {
+  font-weight: bold;
+  color: #569cd6;
+}
+
+/* Name hover */
+.postAuthor:hover {
+  text-decoration: underline;
+}
+
+/* How long ago */
+.postTime {
+  font-size: 13px;
+  color: #9da0a6;
+}
+
+/* Workout name */
+.postTitle {
+  font-size: 20px;
+
+  margin-bottom: 8px;
+}
+
+/* List of exercises */
+.postExercises {
+  margin-left: 20px;
+  margin-bottom: 10px;
+
+  line-height: 1.6;
+}
+
+/* Note under the exercises */
+.postNote {
+  color: #9da0a6;
+
+  margin-bottom: 10px;
+}
+
+/* Like button */
+.likeBtn {
+  background-color: #2d2d30;
+
+  border: 1px solid #3c3c3c;
+}
+
+/* Like button after liking */
+.likeBtn.liked {
+  background-color: #0e639c;
+}
+
+
+/* Fake Profile Page */
+
+/* Link back to community */
+.backLink {
+  display: inline-block;
+
+  color: #569cd6;
+
+  margin-bottom: 20px;
+}
+
+/* Picture and info side by side */
+.profileTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 25px;
+
+  padding: 30px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+
+  margin-bottom: 20px;
+}
+
+/* Big round letter picture */
+.bigAvatar {
+  width: 110px;
+  height: 110px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: #333333;
+  color: white;
+  font-size: 48px;
+  font-weight: bold;
+
+  border-radius: 50%;
+}
+
+/* Name, bio, button */
+.profileInfo {
+  flex: 1;
+  min-width: 250px;
+}
+
+/* @username */
+.profileHandle {
+  color: #9da0a6;
+
+  margin-bottom: 10px;
+}
+
+/* Bio text */
+.profileBio {
+  line-height: 1.6;
+
+  margin-bottom: 15px;
+}
+
+/* Row of 3 number boxes */
+.statRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  margin-bottom: 30px;
+}
+
+/* One number box */
+.statBox {
+  flex: 1;
+  min-width: 120px;
+
+  padding: 15px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+
+  text-align: center;
+}
+
+/* Big number */
+.statNumber {
+  font-size: 28px;
+  font-weight: bold;
+  color: #569cd6;
+}
+
+/* Words under the number */
+.statLabel {
+  font-size: 13px;
+  color: #9da0a6;
+}
+
+/* Section titles on the profile */
+.sectionTitle {
+  font-size: 22px;
+  color: #569cd6;
+
+  margin-bottom: 15px;
+}
+
+/* Row of favorite workouts */
+.favRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  margin-bottom: 30px;
+}
+
+/* One favorite workout */
+.favCard {
+  flex: 1;
+  min-width: 200px;
+
+  padding: 20px;
+
+  background-color: #252526;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+}
+
+/* Favorite workout name */
+.favCard h3 {
+  font-size: 18px;
+
+  margin-bottom: 8px;
+}
+
+/* Favorite workout exercises */
+.favCard ul {
+  margin-left: 20px;
+
+  line-height: 1.6;
+}
+
+/* Row of progress photos */
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* One progress photo (placeholder box) */
+.photoBox {
+  flex: 1;
+  min-width: 200px;
+  height: 260px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: #9da0a6;
+  font-weight: bold;
+
+  border-radius: 10px;
+}
+
+/* Real pictures inside the photo box */
+.photoBox img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  border-radius: 10px;
+}
+
+/* Login Page */
+
+/* Sign in box in the middle of the page */
+.loginBox {
+  max-width: 400px;
+
+  margin: 40px auto;
+}
+
+/* Sign in button on the login page */
+.loginBtn {
+  text-align: center;
+}
+
+/* Demo note under the sign in button */
+.loginHint {
+  font-size: 13px;
+  color: #9da0a6;
+}
+
+/* Log Workout Page */
+
+/* One exercise in the workout being logged */
+.logRow {
+  padding: 10px;
+
+  background-color: #2d2d30;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 5px;
+
+  margin-bottom: 8px;
+}
+
+/* Weight, sets, and reps boxes side by side */
+.logInputs {
+  display: flex;
+  gap: 10px;
+
+  margin-top: 8px;
+}
+
+/* One box with its label */
+.logField {
+  flex: 1;
+}
+
+/* Label above a box */
+.logField span {
+  display: block;
+
+  font-size: 12px;
+  color: #9da0a6;
+
+  margin-bottom: 4px;
+}
+
+/* Scrolling list of workouts and exercise boxes */
+#logList,
+#pastList {
+  max-height: 520px;
+  overflow-y: auto;
+
+  margin: 10px 0 15px 0;
+}
+
+/* One past workout */
+.pastWorkout {
+  padding: 12px;
+
+  background-color: #2d2d30;
+
+  border: 1px solid #3c3c3c;
+  border-radius: 5px;
+
+  margin-bottom: 10px;
+}
+
+/* Workout name and date */
+.pastHeader {
+  display: flex;
+  justify-content: space-between;
+
+  margin-bottom: 8px;
+}
+
+/* One exercise in a past workout */
+.pastLine {
+  font-size: 14px;
+  line-height: 1.4;
+
+  margin-bottom: 6px;
+}
