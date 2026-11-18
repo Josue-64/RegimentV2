@@ -1,51 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workout Tracker</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INST347 Deployment Diagram</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        padding: 30px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .row {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+    }
+
+    .box {
+        border: 2px solid #333;
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        min-width: 220px;
+        text-align: center;
+        box-shadow: 2px 2px 8px rgba(0,0,0,.15);
+    }
+
+    .github { border-color: #24292e; }
+    .workflow { border-color: #0d6efd; }
+    .webapp { border-color: #198754; }
+    .function { border-color: #fd7e14; }
+    .cosmos { border-color: #6f42c1; }
+    .roles { border-color: #dc3545; }
+
+    .arrow {
+        text-align: center;
+        font-size: 24px;
+        margin: 10px 0;
+    }
+
+    .label {
+        font-weight: bold;
+        color: #0d6efd;
+    }
+
+    ul {
+        text-align: left;
+    }
+</style>
 </head>
+
 <body>
 
-  <header class="navbar">
-    <a href="home.html" class="logo">Workout <span>Tracker</span></a>
-    <nav>
-      <a href="home.html">Home</a>
-      <a href="workout_builder.html">Build Workout</a>
-      <a href="workout_log.html">Workout Log</a>
-      <a href="community.html">Community</a>
-    </nav>
-  </header>
+<h1>INST347 Azure Deployment Pipeline</h1>
 
-  <main>
+<div class="row">
+    <div class="box github">
+        <h2>GitHub Repository</h2>
+        <p><strong>main branch</strong></p>
+        <p>frontend/</p>
+        <p>api/</p>
+    </div>
+</div>
 
-    <section class="hero">
-      <h1>Track your training. No paywall.</h1>
-      <p>A free workout tracker built around how you actually lift. Pick from a catalog of exercises or add your own, log your weight, sets and reps in a few clicks, and see your progress over time.</p>
-      <a href="login.html" class="button">Get Started</a>
-    </section>
+<div class="arrow">⬇️</div>
 
-    <section class="features">
-      <div class="feature">
-        <h2>Build your way</h2>
-        <p>Choose from known exercises or create custom ones.</p>
-      </div>
-      <div class="feature">
-        <h2>Log in seconds</h2>
-        <p>Record weight, reps and sets, with your last session right there to beat.</p>
-      </div>
-      <div class="feature">
-        <h2>Smart suggestions</h2>
-        <p>Machine busy? Get an alternative that hits the same muscle.</p>
-      </div>
-      <div class="feature">
-        <h2>Share progress</h2>
-        <p>Keep private progress photos and share your workouts.</p>
-      </div>
-    </section>
+<div class="row">
+    <div class="box workflow">
+        <h3>Frontend Workflow</h3>
+        <p>Deploys</p>
+        <p><strong>frontend/</strong></p>
+        <p>User Assigned Identity</p>
+    </div>
 
-  </main>
+    <div class="box workflow">
+        <h3>API Workflow</h3>
+        <p>Deploys</p>
+        <p><strong>api/</strong></p>
+        <p>User Assigned Identity</p>
+    </div>
+</div>
+
+<div class="arrow">⬇️</div>
+
+<div class="row">
+
+    <div class="box webapp">
+        <h2>Azure Web App</h2>
+        <p>(Frontend Website)</p>
+
+        <hr>
+        <p class="label">App Setting</p>
+        <p>API_BASE</p>
+    </div>
+
+    <div class="box function">
+        <h2>Azure Function App</h2>
+        <p>(Backend API)</p>
+
+        <hr>
+        <p class="label">App Setting</p>
+        <p>CosmosDBConnection</p>
+
+        <p class="label">CORS</p>
+        <p>Allows Web App URL</p>
+    </div>
+</div>
+
+<div class="arrow">
+    Web App → Function App<br>
+    Using API_BASE
+</div>
+
+<div class="arrow">⬇️</div>
+
+<div class="row">
+    <div class="box cosmos">
+        <h2>Azure SQL</h2>
+        <hr>
+        <p>Connected using</p>
+        <p><strong>ADO .NET</strong></p>
+    </div>
+</div>
+
+<br><br>
+
+<div class="row">
+
+    <div class="box roles">
+        <h2>GitHub Access</h2>
+
+        <ul>
+            <li>Repo Owner - Josue</li>
+            <li>Collaborator - Nathan </li>
+            <li>Collaborator - Garrette</li>
+            <li>Collaborator - Alan</li>
+        </ul>
+    </div>
+
+    <div class="box roles">
+        <h2>Azure Access</h2>
+
+        <ul>
+            <li>Host → Alan</li>
+            <li>Member 1 → Josue</li>
+            <li>Member 2 → Nathan</li>
+            <li>Member 3 → Garrette</li>
+        </ul>
+    </div>
+
+</div>
 
 </body>
 </html>
