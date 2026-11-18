@@ -1,47 +1,54 @@
-// ============================================================
-// INST347 - Tiny web server for the website
-// App Service runs "npm start", which runs this file.
-//   /        -> sends index.html
-//   /config  -> tells the page where the API is (from the API_BASE app setting)
-// No packages needed - it only uses what comes with Node.js.
-// ============================================================
-
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-// App Service tells us which port to listen on through the PORT variable
 const port = process.env.PORT || 8080;
-const page = path.join(__dirname, "index.html");
+
+// Map file extensions to Content-Types so the browser loads CSS, JS, and images properly
+const mimeTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml"
+};
 
 http
   .createServer((request, response) => {
     const urlPath = request.url.split("?")[0];
 
-    // The page asks here for the API address. It lives in an app setting,
-    // not in the code, so each copy of the app can point at its own API.
+    // Keep the /config endpoint so your frontend can fetch API_BASE from Azure App Settings
     if (urlPath === "/config") {
       response.writeHead(200, { "Content-Type": "application/json" });
       response.end(JSON.stringify({ apiBase: process.env.API_BASE || "" }));
       return;
     }
 
-    if (urlPath === "/" || urlPath === "/index.html") {
-      fs.readFile(page, (error, contents) => {
-        if (error) {
-          response.writeHead(500, { "Content-Type": "text/plain" });
-          response.end("index.html not found next to server.js");
-          return;
-        }
-        response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        response.end(contents);
-      });
+    // Route "/" to home.html (or index.html if you rename home.html to index.html)
+    let filePath = urlPath === "/" ? "/home.html" : urlPath;
+    const fullPath = path.join(__dirname, filePath);
+
+    // Prevent directory traversal attacks
+    if (!fullPath.startsWith(__dirname)) {
+      response.writeHead(403, { "Content-Type": "text/plain" });
+      response.end("Forbidden");
       return;
     }
 
-    // Anything else really doesn't exist. A clear 404 beats sending the
-    // page back for every address, which hides mistakes.
-    response.writeHead(404, { "Content-Type": "text/plain" });
-    response.end("Not found: " + urlPath);
+    const ext = path.extname(fullPath).toLowerCase();
+    const contentType = mimeTypes[ext] || "application/octet-stream";
+
+    fs.readFile(fullPath, (error, contents) => {
+      if (error) {
+        response.writeHead(404, { "Content-Type": "text/plain" });
+        response.end("Not found: " + urlPath);
+        return;
+      }
+      response.writeHead(200, { "Content-Type": contentType });
+      response.end(contents);
+    });
   })
   .listen(port, () => console.log("Website running on port " + port));
