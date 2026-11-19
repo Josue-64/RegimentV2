@@ -21,18 +21,33 @@
 
   <main>
 
-    <!-- DEMO ONLY: nothing is checked, the button just goes to the profile page -->
     <section class="postBox loginBox">
-      <h2>Sign In</h2>
+      <h2 id="formTitle">Sign In</h2>
 
-      <input type="text" placeholder="Username">
-      <input type="password" placeholder="Password">
+      <input type="text" id="displayName" placeholder="Display name" aria-label="Display name" hidden>
+      <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username">
+      <input type="password" id="password" placeholder="Password (8+ characters)" aria-label="Password" autocomplete="current-password">
 
-      <a href="fake_first_person_user.html" class="button loginBtn">Sign In</a>
-
+      <button type="button" id="submitBtn" class="button loginBtn">Sign In</button>
+      <p id="message" class="loginHint"></p>
+      <button type="button" id="toggleBtn" class="linkBtn">No account? Create one</button>
     </section>
 
   </main>
+
+  <script>
+    // Self-check: shows script problems on the page instead of failing silently
+    (function () {
+      function show(t) { var m = document.getElementById('message'); if (m) { m.textContent = t; m.className = 'loginHint error'; } }
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target.src) show('Could not load ' + e.target.src.split('/').pop() + ' (file missing or blocked).');
+        else show('Script error: ' + e.message);
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) { show('Error: ' + ((e.reason && e.reason.message) || e.reason)); });
+    })();
+  </script>
+  <script src="api.js"></script>
+  <script src="login.js"></script>
 
 </body>
 </html>

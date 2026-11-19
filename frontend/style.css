@@ -700,3 +700,36 @@ button.button {
 
   margin-bottom: 6px;
 }
+
+/* API wiring additions */
+
+/* Error text in message lines */
+.message.error,
+.loginHint.error {
+  color: #f48771;
+}
+
+/* Author name is plain text (profile pages not included) */
+span.postAuthor:hover {
+  text-decoration: none;
+}
+
+/* Text-style button, e.g. "Create an account" */
+.linkBtn {
+  background: none;
+  border: none;
+
+  color: #569cd6;
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+/* Swap suggestions under a log row */
+.altRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-top: 8px;
+}

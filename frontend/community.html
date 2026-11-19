@@ -21,94 +21,23 @@
   <main>
     <h1 class="pageTitle">Community</h1>
 
-    <!-- Visual-only share form -->
+    <p id="message" class="message"></p>
+
     <section class="postBox">
       <h2>Share a Workout</h2>
-      <input type="text" placeholder="Workout name (ex: Leg Day)" aria-label="Workout name">
-      <input type="text" placeholder="Exercises, separated by commas" aria-label="Exercises">
-      <input type="text" placeholder="Anything to add? (optional)" aria-label="Optional note">
-      <button type="button" class="button">Share</button>
+      <input type="text" id="shareTitle" placeholder="Workout name (ex: Leg Day)" aria-label="Workout name">
+      <input type="text" id="shareExercises" placeholder="Exercises, separated by commas" aria-label="Exercises">
+      <input type="text" id="shareNote" placeholder="Anything to add? (optional)" aria-label="Optional note">
+      <button type="button" id="shareBtn" class="button">Share</button>
     </section>
 
-    <!-- Visual-only search bar -->
-    <input type="text" class="searchBar" placeholder="Search workouts or people..." aria-label="Search workouts or people">
+    <input type="text" id="searchBar" class="searchBar" placeholder="Search workouts or people..." aria-label="Search workouts or people">
 
-    <!-- Static sample community posts -->
-    <section id="feed" aria-label="Community workout posts">
-      <article class="post">
-        <div class="postTop">
-          <div class="avatar" style="background-color: #dd840f;">J</div>
-          <div>
-            <a href="fake_profile.html" class="postAuthor">John Workout</a>
-            <div class="postTime">2 hours ago</div>
-          </div>
-        </div>
-        <h3 class="postTitle">Heavy Push Day</h3>
-        <ul class="postExercises">
-          <li>Barbell Bench Press</li>
-          <li>Incline Dumbbell Press</li>
-          <li>Cable Lateral Raise</li>
-          <li>Rope Pushdown</li>
-        </ul>
-        <p class="postNote">Hit a bench PR today, felt great!</p>
-        <button type="button" class="smallBtn likeBtn">♡ 14</button>
-      </article>
-
-      <article class="post">
-        <div class="postTop">
-          <div class="avatar" style="background-color: #6644a8;">J</div>
-          <div>
-            <a href="fake_profile.html" class="postAuthor">Johnathan</a>
-            <div class="postTime">Yesterday</div>
-          </div>
-        </div>
-        <h3 class="postTitle">Upper / Lower Split (Lower)</h3>
-        <ul class="postExercises">
-          <li>Back Squat</li>
-          <li>Romanian Deadlift</li>
-          <li>Leg Press</li>
-          <li>Leg Curl</li>
-        </ul>
-        <p class="postNote">My go-to leg day when the squat rack is taken.</p>
-        <button type="button" class="smallBtn likeBtn">♡ 9</button>
-      </article>
-
-      <article class="post">
-        <div class="postTop">
-          <div class="avatar" style="background-color: #db6724;">S</div>
-          <div>
-            <a href="fake_profile.html" class="postAuthor">Samantha</a>
-            <div class="postTime">Yesterday</div>
-          </div>
-        </div>
-        <h3 class="postTitle">Back and Biceps</h3>
-        <ul class="postExercises">
-          <li>Pull Up</li>
-          <li>Lat Pulldown</li>
-          <li>Seated Cable Row</li>
-          <li>Hammer Curl</li>
-        </ul>
-        <button type="button" class="smallBtn likeBtn">♡ 6</button>
-      </article>
-
-      <article class="post">
-        <div class="postTop">
-          <div class="avatar" style="background-color: #e6b800;">L</div>
-          <div>
-            <a href="fake_profile.html" class="postAuthor">Leo</a>
-            <div class="postTime">3 days ago</div>
-          </div>
-        </div>
-        <h3 class="postTitle">Quick Core Finisher</h3>
-        <ul class="postExercises">
-          <li>Cable Crunch</li>
-          <li>Hanging Leg Raise</li>
-        </ul>
-        <p class="postNote">10 minutes at the end of any workout.</p>
-        <button type="button" class="smallBtn likeBtn">♡ 21</button>
-      </article>
-    </section>
+    <section id="feed" aria-label="Community workout posts"></section>
   </main>
+
+  <script src="api.js"></script>
+  <script src="community.js"></script>
 
 </body>
 </html>
