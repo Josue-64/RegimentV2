@@ -1,0 +1,93 @@
+const { app } = require("@azure/functions");
+const crypto = require("crypto");
+const { getContainers, json, getAuthUser } = require("./db");
+
+const DEFAULT_EXERCISES = [
+  { name: "Barbell Bench Press", muscle_group: "Chest" },
+  { name: "Incline Dumbbell Press", muscle_group: "Chest" },
+  { name: "Push-Ups", muscle_group: "Chest" },
+  { name: "Deadlift", muscle_group: "Back" },
+  { name: "Pull-Ups", muscle_group: "Back" },
+  { name: "Barbell Row", muscle_group: "Back" },
+  { name: "Lat Pulldown", muscle_group: "Back" },
+  { name: "Barbell Back Squat", muscle_group: "Legs" },
+  { name: "Romanian Deadlift", muscle_group: "Legs" },
+  { name: "Leg Press", muscle_group: "Legs" },
+  { name: "Walking Lunges", muscle_group: "Legs" },
+  { name: "Overhead Press", muscle_group: "Shoulders" },
+  { name: "Lateral Raises", muscle_group: "Shoulders" },
+  { name: "Face Pulls", muscle_group: "Shoulders" },
+  { name: "Barbell Curl", muscle_group: "Arms" },
+  { name: "Hammer Curl", muscle_group: "Arms" },
+  { name: "Tricep Rope Pushdown", muscle_group: "Arms" },
+  { name: "Plank", muscle_group: "Core" },
+  { name: "Hanging Leg Raises", muscle_group: "Core" },
+];
+
+async function ensureSeeded(exercises) {
+  const { resources } = await exercises.items.query("SELECT VALUE COUNT(1) FROM c").fetchAll();
+  if ((resources[0] || 0) > 0) return;
+
+  for (const ex of DEFAULT_EXERCISES) {
+    await exercises.items.create({
+      id: crypto.randomUUID(),
+      name: ex.name,
+      muscle_group: ex.muscle_group,
+      user_id: null,
+    });
+  }
+}
+
+app.http("exercises", {
+  methods: ["GET", "POST"],
+  authLevel: "anonymous",
+  route: "exercises",
+  handler: async (request) => {
+    try {
+      const user = await getAuthUser(request);
+      if (!user) return json(401, { error: "Sign in required." });
+
+      const { exercises } = await getContainers();
+      await ensureSeeded(exercises);
+
+      if (request.method === "GET") {
+        const search = (request.query.get("search") || "").trim().toLowerCase();
+        const { resources } = await exercises.items
+          .query({
+            query: "SELECT * FROM c WHERE c.user_id = null OR c.user_id = @uid",
+            parameters: [{ name: "@uid", value: user.id }],
+          })
+          .fetchAll();
+
+        const filtered = search
+          ? resources.filter(
+              (e) =>
+                e.name.toLowerCase().includes(search) ||
+                e.muscle_group.toLowerCase().includes(search)
+            )
+          : resources;
+
+        filtered.sort((a, b) => a.muscle_group.localeCompare(b.muscle_group) || a.name.localeCompare(b.name));
+        return json(200, filtered);
+      }
+
+      const body = await request.json().catch(() => ({}));
+      const name = String(body.name || "").trim();
+      const muscle_group = String(body.muscle_group || "").trim();
+      if (!name || !muscle_group) {
+        return json(400, { error: "Exercise name and muscle group are required." });
+      }
+
+      const item = {
+        id: crypto.randomUUID(),
+        name,
+        muscle_group,
+        user_id: user.id,
+      };
+      await exercises.items.create(item);
+      return json(201, item);
+    } catch (err) {
+      return json(500, { error: err.message });
+    }
+  },
+});
