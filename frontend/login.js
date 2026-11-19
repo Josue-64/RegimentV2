@@ -26,8 +26,8 @@ function setMode(reg) {
 }
 
 async function submit() {
-  const body = { username: $('username').value, password: $('password').value };
-  if (registering) body.displayName = $('displayName').value;
+  const body = { email: $('username').value, password: $('password').value };
+  if (registering) body.name = $('displayName').value;
   $('submitBtn').disabled = true;
   say(registering ? 'Creating your account...' : 'Signing in...');
   try {
