@@ -1,13 +1,16 @@
 const $ = (id) => document.getElementById(id);
 const COLORS = ['#dd840f', '#6644a8', '#db6724', '#e6b800', '#2e8b6e', '#b03a5b'];
+let allPosts = [];
 
 function colorFor(name) {
+  const str = String(name || 'User');
   let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return COLORS[h % COLORS.length];
 }
 
 function ago(iso) {
+  if (!iso) return '';
   const mins = Math.floor((Date.now() - new Date(iso)) / 60000);
   if (mins < 1) return 'Just now';
   if (mins < 60) return mins + ' min ago';
@@ -16,57 +19,100 @@ function ago(iso) {
   return days === 1 ? 'Yesterday' : days + ' days ago';
 }
 
-const likeLabel = (liked, n) => `${liked ? '♥' : '♡'} ${n}`;
+const likeLabel = (liked, n) => `${liked ? '♥' : '♡'} ${n ?? 0}`;
 
 function postHtml(p) {
+  const author = p.author || p.displayName || p.username || 'Member';
+  const created = p.created_at || p.createdAt;
+  const note = p.caption || p.note || '';
+  const liked = Boolean(p.liked ?? p.likedByMe);
+  const exercises = Array.isArray(p.exercises) ? p.exercises : [];
+
   return `
     <article class="post">
       <div class="postTop">
-        <div class="avatar" style="background-color: ${colorFor(p.username)};">${esc((p.displayName || '?')[0].toUpperCase())}</div>
+        <div class="avatar" style="background-color: ${colorFor(author)};">${esc(author[0].toUpperCase())}</div>
         <div>
-          <span class="postAuthor">${esc(p.displayName)}</span>
-          <div class="postTime">${ago(p.createdAt)}</div>
+          <span class="postAuthor">${esc(author)}</span>
+          <div class="postTime">${ago(created)}</div>
         </div>
       </div>
       <h3 class="postTitle">${esc(p.title)}</h3>
-      <ul class="postExercises">${p.exercises.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-      ${p.note ? `<p class="postNote">${esc(p.note)}</p>` : ''}
-      <button type="button" class="smallBtn likeBtn${p.likedByMe ? ' liked' : ''}" data-like="${p.id}">${likeLabel(p.likedByMe, p.likes)}</button>
+      ${exercises.length ? `<ul class="postExercises">${exercises.map((e) => `<li>${esc(typeof e === 'string' ? e : e.name)}</li>`).join('')}</ul>` : ''}
+      ${note ? `<p class="postNote">${esc(note)}</p>` : ''}
+      <button type="button" class="smallBtn likeBtn${liked ? ' liked' : ''}" data-like="${esc(String(p.id))}">${likeLabel(liked, p.likes)}</button>
     </article>`;
+}
+
+function renderFeed() {
+  const q = $('searchBar').value.trim().toLowerCase();
+  const filtered = q
+    ? allPosts.filter((p) => {
+        const author = (p.author || p.displayName || '').toLowerCase();
+        const title = (p.title || '').toLowerCase();
+        const note = (p.caption || p.note || '').toLowerCase();
+        const exList = Array.isArray(p.exercises) ? p.exercises.join(' ').toLowerCase() : '';
+        return author.includes(q) || title.includes(q) || note.includes(q) || exList.includes(q);
+      })
+    : allPosts;
+
+  $('feed').innerHTML = filtered.length
+    ? filtered.map(postHtml).join('')
+    : '<p class="message">No workouts found. Be the first to share one!</p>';
 }
 
 async function loadFeed() {
   try {
-    const q = $('searchBar').value.trim();
-    const posts = await api('/posts' + (q ? '?q=' + encodeURIComponent(q) : ''));
-    $('feed').innerHTML = posts.length ? posts.map(postHtml).join('')
-      : '<p class="message">No workouts found. Be the first to share one!</p>';
-  } catch (e) { say(e.message, true); }
+    allPosts = await api('/posts');
+    renderFeed();
+  } catch (e) {
+    say(e.message, true);
+  }
 }
 
 $('feed').addEventListener('click', async (ev) => {
-  const id = ev.target.dataset.like;
-  if (!id) return;
+  const btn = ev.target.closest('[data-like]');
+  if (!btn) return;
+  const id = btn.dataset.like;
   if (!requireLogin()) return;
   try {
     const r = await api(`/posts/${id}/like`, { method: 'POST' });
-    ev.target.classList.toggle('liked', r.liked);
-    ev.target.textContent = likeLabel(r.liked, r.likes);
-  } catch (e) { say(e.message, true); }
+    btn.classList.toggle('liked', r.liked);
+    btn.textContent = likeLabel(r.liked, r.likes);
+    const post = allPosts.find((p) => String(p.id) === String(id));
+    if (post) {
+      post.liked = r.liked;
+      post.likes = r.likes;
+    }
+  } catch (e) {
+    say(e.message, true);
+  }
 });
 
 $('shareBtn').addEventListener('click', async () => {
   if (!requireLogin()) return;
+  const exercises = $('shareExercises').value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   try {
-    await api('/posts', { method: 'POST', body: {
-      title: $('shareTitle').value, exercises: $('shareExercises').value, note: $('shareNote').value } });
+    await api('/posts', {
+      method: 'POST',
+      body: {
+        title: $('shareTitle').value,
+        exercises,
+        caption: $('shareNote').value
+      }
+    });
     ['shareTitle', 'shareExercises', 'shareNote'].forEach((id) => ($(id).value = ''));
     say('Shared!');
     loadFeed();
-  } catch (e) { say(e.message, true); }
+  } catch (e) {
+    say(e.message, true);
+  }
 });
 
-let timer;
-$('searchBar').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(loadFeed, 250); });
+$('searchBar').addEventListener('input', renderFeed);
 
 loadFeed();
