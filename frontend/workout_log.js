@@ -35,10 +35,14 @@ $('logList').addEventListener('click', (ev) => {
   const { swap, pick } = ev.target.dataset;
   if (swap !== undefined) {
     const r = rows[Number(swap)];
-    const muscle = getMuscle(r.exercise);
-    r.alts = allExercises.filter(
-      (a) => String(a.id) !== String(r.exercise.id) && (!muscle || getMuscle(a) === muscle)
+    const muscle = getMuscle(r.exercise).trim().toLowerCase();
+    const otherExercises = allExercises.filter(
+      (a) => String(a.id) !== String(r.exercise.id) && a.name !== r.exercise.name
     );
+    const sameMuscle = otherExercises.filter(
+      (a) => getMuscle(a).trim().toLowerCase() === muscle
+    );
+    r.alts = sameMuscle.length ? sameMuscle : otherExercises;
     renderRows();
   } else if (pick) {
     const [idxStr, altId] = pick.split(':');
@@ -88,13 +92,33 @@ function renderPast() {
           <div class="pastWorkout">
             <div class="pastHeader">
               <strong>${esc(l.title || l.workoutName || 'Workout Session')}</strong>
-              <span class="exerciseDetails">${dateStr ? new Date(dateStr).toLocaleDateString() : ''}</span>
+              <div class="pastMeta">
+                <span class="exerciseDetails">${dateStr ? new Date(dateStr).toLocaleDateString() : ''}</span>
+                <button type="button" class="deleteLogX" data-del-log="${esc(String(l.id))}" title="Delete workout log" aria-label="Delete workout log">×</button>
+              </div>
             </div>
             ${items.map((e) => `<div class="pastLine">${esc(e.exercise || e.name || 'Exercise')}: ${esc(e.weight)} × ${esc(e.sets)} × ${esc(e.reps)}</div>`).join('')}
           </div>`;
       }).join('')
     : '<p class="exerciseDetails">Nothing logged yet.</p>';
 }
+
+// Delete a past workout log when clicking the corner ×
+$('pastList').addEventListener('click', async (ev) => {
+  const logId = ev.target.dataset.delLog;
+  if (!logId) return;
+  if (!confirm('Delete this workout log?')) return;
+
+  try {
+    await api(`/logs/${encodeURIComponent(logId)}`, { method: 'DELETE' });
+    pastLogs = pastLogs.filter((l) => String(l.id) !== String(logId));
+    renderPast();
+    loadWorkout();
+    say('Workout log deleted.');
+  } catch (e) {
+    say(e.message, true);
+  }
+});
 
 $('workoutSelect').addEventListener('change', loadWorkout);
 
@@ -144,8 +168,11 @@ async function init() {
     if (!workouts.length) {
       $('workoutSelect').hidden = true;
       $('logBtn').hidden = true;
-      $('logList').innerHTML = '<p class="exerciseDetails">No workouts yet. <a href="workout_builder.html" style="color:#569cd6">Build one first</a>.</p>';
+      $('message').textContent = 'No saved workouts found. Build one first.';
     } else {
+      $('workoutSelect').hidden = false;
+      $('logBtn').hidden = false;
+      $('message').textContent = '';
       $('workoutSelect').innerHTML = workouts
         .map((w) => `<option value="${esc(String(w.id))}">${esc(w.title || w.name || 'Untitled Workout')}</option>`)
         .join('');

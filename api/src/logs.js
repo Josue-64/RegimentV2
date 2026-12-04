@@ -50,3 +50,26 @@ app.http("logs", {
     }
   },
 });
+
+app.http("deleteLog", {
+  methods: ["DELETE"],
+  authLevel: "anonymous",
+  route: "logs/{id}",
+  handler: async (request) => {
+    try {
+      const user = await getAuthUser(request);
+      if (!user) return json(401, { error: "Sign in required." });
+
+      const id = request.params.id;
+      if (!id) return json(400, { error: "Log ID is required." });
+
+      const { logs } = await getContainers();
+      await logs.item(id, user.id).delete();
+
+      return json(200, { deleted: true, id });
+    } catch (err) {
+      if (err.code === 404) return json(404, { error: "Workout log not found." });
+      return json(500, { error: err.message });
+    }
+  },
+});
