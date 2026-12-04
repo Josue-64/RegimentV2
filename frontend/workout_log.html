@@ -43,10 +43,51 @@
 
     </div>
 
+    <section class="postBox" style="margin-top: 16px;">
+      <h2>RegimentAI Log Insights</h2>
+      <input type="text" id="logCoachPrompt" placeholder="Ask about your progress, or click Analyze My Logs..." aria-label="Ask RegimentAI about your workout logs">
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button type="button" id="analyzeLogsBtn" class="button">Analyze My Logs</button>
+        <button type="button" id="askLogCoachBtn" class="button">Ask RegimentAI</button>
+      </div>
+      <p id="logCoachReply" class="postNote" style="white-space: pre-wrap; margin-top: 12px;"></p>
+    </section>
+
   </main>
 
   <script src="api.js"></script>
   <script src="workout_log.js"></script>
+  <script>
+    async function runLogCoach(customPrompt) {
+      if (!requireLogin()) return;
+      const prompt = customPrompt || document.getElementById("logCoachPrompt").value.trim();
+      if (!prompt) return;
+
+      const replyEl = document.getElementById("logCoachReply");
+      replyEl.textContent = "RegimentAI is analyzing your workout logs...";
+
+      try {
+        const data = await api("/coach", {
+          method: "POST",
+          body: { message: prompt },
+        });
+        replyEl.textContent = data.reply;
+      } catch (e) {
+        replyEl.textContent = "";
+        say(e.message, true);
+      }
+    }
+
+    document.getElementById("analyzeLogsBtn").addEventListener("click", () => {
+      runLogCoach(
+        "Analyze all of my workout logs and give me personalized feedback on my strength progression, muscle group balance, any unusual entries, and exact weight/rep targets I should aim for next."
+      );
+    });
+
+    document.getElementById("askLogCoachBtn").addEventListener("click", () => {
+      runLogCoach();
+    });
+  </script>
 
 </body>
 </html>
