@@ -63,15 +63,14 @@ app.http("exercises", {
         const search = norm(request.query.get("search") || request.query.get("q"));
         const muscle = norm(request.query.get("muscle"));
         const ARMS = ["arms", "biceps", "triceps"]; // older custom exercises may be saved as Biceps/Triceps
+        const LEGS = ["legs", "quads", "hamstrings", "glutes", "calves"]; // older custom exercises may be saved as Quads/Hamstrings/Glutes/Calves
         const sameMuscle = (group) => {
           const g = norm(group);
-          return g === muscle || (ARMS.includes(muscle) && ARMS.includes(g));
+          return g === muscle || (ARMS.includes(muscle) && ARMS.includes(g)) || (LEGS.includes(muscle) && LEGS.includes(g));
         };
 
         let filtered = resources;
-        if (muscle && muscle !== "all") {
-          filtered = filtered.filter((e) => norm(e.muscle_group) === muscle);
-        }
+        if (muscle && muscle !== "all") filtered = filtered.filter((e) => sameMuscle(e.muscle_group));
         if (search) {
           filtered = filtered.filter(
             (e) => norm(e.name).includes(search) || norm(e.muscle_group).includes(search)
