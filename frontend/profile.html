@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="home.html" class="logo">Workout <span>Tracker</span></a>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="workout_builder.html">Build Workout</a>
+      <a href="workout_log.html">Workout Log</a>
+      <a href="community.html">Community</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="profileHeader" class="postBox" style="display:flex; align-items:center; gap:14px;">
+      <div id="profileAvatar" class="avatar" style="width:52px; height:52px; font-size:1.3rem;">?</div>
+      <div>
+        <h1 id="profileName" class="pageTitle" style="margin:0;">Loading...</h1>
+        <p id="profileStats" class="postTime" style="margin:4px 0 0 0;"></p>
+      </div>
+    </section>
+
+    <p id="message" class="message"></p>
+
+    <section id="userPosts" aria-label="User workout posts"></section>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="profile.js"></script>
+
+</body>
+</html>

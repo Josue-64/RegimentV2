@@ -54,11 +54,13 @@ function postHtml(p) {
   return `
     <article class="post">
       <div class="postTop">
-        <div class="avatar" style="background-color: ${colorFor(author)};">${esc(author[0].toUpperCase())}</div>
-        <div>
-          <span class="postAuthor">${esc(author)}</span>
-          <div class="postTime">${ago(created)}</div>
-        </div>
+        <a href="profile.html?userId=${encodeURIComponent(p.userId || '')}&name=${encodeURIComponent(author)}" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+          <div class="avatar" style="background-color: ${colorFor(author)};">${esc(author[0].toUpperCase())}</div>
+          <div>
+            <span class="postAuthor">${esc(author)}</span>
+            <div class="postTime">${ago(created)}</div>
+          </div>
+        </a>
       </div>
       <h3 class="postTitle">${esc(p.title)}</h3>
       ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="Workout photo" style="width:100%; max-height:360px; object-fit:cover; border-radius:8px; margin:10px 0;">` : ''}
