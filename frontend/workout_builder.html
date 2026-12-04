@@ -79,6 +79,35 @@
 
     </div>
 
+    <section class="postBox">
+  <h2>AI Workout Coach</h2>
+  <input type="text" id="coachPrompt" placeholder="Ask for a workout plan, form tip, or recovery advice..." aria-label="Ask AI Coach">
+  <button type="button" id="coachBtn" class="button">Ask Coach</button>
+  <p id="coachReply" class="postNote" style="white-space: pre-wrap; margin-top: 12px;"></p>
+</section>
+
+<script>
+  document.getElementById('coachBtn').addEventListener('click', async () => {
+    if (!requireLogin()) return;
+    const prompt = document.getElementById('coachPrompt').value.trim();
+    if (!prompt) return;
+
+    const replyEl = document.getElementById('coachReply');
+    replyEl.textContent = 'Thinking...';
+
+    try {
+      const data = await api('/coach', {
+        method: 'POST',
+        body: { message: prompt }
+      });
+      replyEl.textContent = data.reply;
+    } catch (e) {
+      replyEl.textContent = '';
+      say(e.message, true);
+    }
+  });
+</script>
+
   </main>
 
   <script src="api.js"></script>
