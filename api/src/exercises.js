@@ -6,14 +6,17 @@ const DEFAULT_EXERCISES = [
   { name: "Barbell Bench Press", muscle_group: "Chest" },
   { name: "Incline Dumbbell Press", muscle_group: "Chest" },
   { name: "Push-Ups", muscle_group: "Chest" },
-  { name: "Deadlift", muscle_group: "Back" },
   { name: "Pull-Ups", muscle_group: "Back" },
   { name: "Barbell Row", muscle_group: "Back" },
   { name: "Lat Pulldown", muscle_group: "Back" },
-  { name: "Barbell Back Squat", muscle_group: "Legs" },
-  { name: "Romanian Deadlift", muscle_group: "Legs" },
-  { name: "Leg Press", muscle_group: "Legs" },
-  { name: "Walking Lunges", muscle_group: "Legs" },
+  { name: "Barbell Back Squat", muscle_group: "Quads" },
+  { name: "Leg Press", muscle_group: "Quads" },
+  { name: "Romanian Deadlift", muscle_group: "Hamstrings" },
+  { name: "Deadlift", muscle_group: "Hamstrings" },
+  { name: "Walking Lunges", muscle_group: "Glutes" },
+  { name: "Hip Thrusts", muscle_group: "Glutes" },
+  { name: "Bulgarian Split Squat", muscle_group: "Glutes" },
+  { name: "Calf Raises", muscle_group: "Calves" },
   { name: "Overhead Press", muscle_group: "Shoulders" },
   { name: "Lateral Raises", muscle_group: "Shoulders" },
   { name: "Face Pulls", muscle_group: "Shoulders" },
@@ -63,15 +66,14 @@ app.http("exercises", {
         const search = norm(request.query.get("search") || request.query.get("q"));
         const muscle = norm(request.query.get("muscle"));
         const ARMS = ["arms", "biceps", "triceps"]; // older custom exercises may be saved as Biceps/Triceps
+        const LEGS = ["legs", "quads", "hamstrings", "glutes", "calves"]; // older custom exercises may be saved as Quads/Hamstrings/Glutes/Calves
         const sameMuscle = (group) => {
           const g = norm(group);
-          return g === muscle || (ARMS.includes(muscle) && ARMS.includes(g));
+          return g === muscle || (ARMS.includes(muscle) && ARMS.includes(g)) || (LEGS.includes(muscle) && LEGS.includes(g));
         };
 
         let filtered = resources;
-        if (muscle && muscle !== "all") {
-          filtered = filtered.filter((e) => norm(e.muscle_group) === muscle);
-        }
+        if (muscle && muscle !== "all") filtered = filtered.filter((e) => sameMuscle(e.muscle_group));
         if (search) {
           filtered = filtered.filter(
             (e) => norm(e.name).includes(search) || norm(e.muscle_group).includes(search)
