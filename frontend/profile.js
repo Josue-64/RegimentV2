@@ -20,8 +20,16 @@ function ago(iso) {
 
 const likeLabel = (liked, n) => `${liked ? '♥' : '♡'} ${n ?? 0}`;
 
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem('wt_user') || 'null');
+  } catch {
+    return null;
+  }
+}
+
 function postHtml(p) {
-  const author = p.author || p.displayName || 'Member';
+  const author = p.author || p.displayName || p.username || 'Member';
   const created = p.created_at || p.createdAt;
   const note = p.caption || p.note || '';
   const liked = Boolean(p.liked ?? p.likedByMe);
@@ -49,14 +57,9 @@ async function loadProfile() {
     const params = new URLSearchParams(window.location.search);
     const paramUserId = params.get('userId');
     const paramName = params.get('name');
+    const me = getCurrentUser();
 
-    // Check who is currently logged in (if anyone)
-    let me = null;
-    try {
-      me = await api('/me');
-    } catch (_) {}
-
-    const targetUserId = paramUserId || me?.id;
+    const targetUserId = paramUserId || me?.id || me?._id || me?.userId;
     if (!targetUserId) {
       if (!requireLogin()) return;
     }
@@ -64,15 +67,16 @@ async function loadProfile() {
     const posts = await api('/posts');
     const userPosts = posts.filter((p) => String(p.userId) === String(targetUserId));
 
+    const isMe = me && String(targetUserId) === String(me.id || me._id || me.userId);
+    const myName = me?.name || me?.displayName || me?.username;
+
     const displayName =
       userPosts[0]?.author ||
       paramName ||
-      (String(targetUserId) === String(me?.id) ? me?.name : null) ||
+      (isMe ? myName : null) ||
       'Member';
 
     $('profileName').textContent = displayName;
-    $('profileAvatar').textContent = displayName[0].toUpperCase();
-    $('profileAvatar').style.backgroundColor = colorFor(displayName);
     $('profileStats').textContent = `${userPosts.length} ${userPosts.length === 1 ? 'post' : 'posts'}`;
 
     $('userPosts').innerHTML = userPosts.length
