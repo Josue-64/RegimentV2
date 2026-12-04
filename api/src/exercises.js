@@ -17,9 +17,9 @@ const DEFAULT_EXERCISES = [
   { name: "Overhead Press", muscle_group: "Shoulders" },
   { name: "Lateral Raises", muscle_group: "Shoulders" },
   { name: "Face Pulls", muscle_group: "Shoulders" },
-  { name: "Barbell Curl", muscle_group: "Arms" },
-  { name: "Hammer Curl", muscle_group: "Arms" },
-  { name: "Tricep Rope Pushdown", muscle_group: "Arms" },
+  { name: "Barbell Curl", muscle_group: "Biceps" },
+  { name: "Hammer Curl", muscle_group: "Biceps" },
+  { name: "Tricep Rope Pushdown", muscle_group: "Triceps" },
   { name: "Plank", muscle_group: "Core" },
   { name: "Hanging Leg Raises", muscle_group: "Core" },
 ];
@@ -51,7 +51,6 @@ app.http("exercises", {
       await ensureSeeded(exercises);
 
       if (request.method === "GET") {
-        const search = (request.query.get("search") || "").trim().toLowerCase();
         const { resources } = await exercises.items
           .query({
             query: "SELECT * FROM c WHERE c.user_id = null OR c.user_id = @uid",
@@ -59,13 +58,23 @@ app.http("exercises", {
           })
           .fetchAll();
 
-        const filtered = search
-          ? resources.filter(
-              (e) =>
-                e.name.toLowerCase().includes(search) ||
-                e.muscle_group.toLowerCase().includes(search)
-            )
-          : resources;
+        const norm = (v) => String(v || "").trim().toLowerCase();
+        // The page sends ?muscle=<group>&q=<text>; "search" is still accepted too
+        const search = norm(request.query.get("search") || request.query.get("q"));
+        const muscle = norm(request.query.get("muscle"));
+        const ARMS = ["arms", "biceps", "triceps"]; // older custom exercises may be saved as Biceps/Triceps
+        const sameMuscle = (group) => {
+          const g = norm(group);
+          return g === muscle || (ARMS.includes(muscle) && ARMS.includes(g));
+        };
+
+        let filtered = resources;
+        if (muscle && muscle !== "all") filtered = filtered.filter((e) => sameMuscle(e.muscle_group));
+        if (search) {
+          filtered = filtered.filter(
+            (e) => norm(e.name).includes(search) || norm(e.muscle_group).includes(search)
+          );
+        }
 
         filtered.sort((a, b) => a.muscle_group.localeCompare(b.muscle_group) || a.name.localeCompare(b.name));
         return json(200, filtered);
