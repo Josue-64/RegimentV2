@@ -21,6 +21,29 @@ function ago(iso) {
 
 const likeLabel = (liked, n) => `${liked ? '♥' : '♡'} ${n ?? 0}`;
 
+function readResizedImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve(null);
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const maxW = 1200;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function postHtml(p) {
   const author = p.author || p.displayName || p.username || 'Member';
   const created = p.created_at || p.createdAt;
@@ -38,6 +61,7 @@ function postHtml(p) {
         </div>
       </div>
       <h3 class="postTitle">${esc(p.title)}</h3>
+      ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="Workout photo" style="width:100%; max-height:360px; object-fit:cover; border-radius:8px; margin:10px 0;">` : ''}
       ${exercises.length ? `<ul class="postExercises">${exercises.map((e) => `<li>${esc(typeof e === 'string' ? e : e.name)}</li>`).join('')}</ul>` : ''}
       ${note ? `<p class="postNote">${esc(note)}</p>` : ''}
       <button type="button" class="smallBtn likeBtn${liked ? ' liked' : ''}" data-like="${esc(String(p.id))}">${likeLabel(liked, p.likes)}</button>
@@ -97,15 +121,19 @@ $('shareBtn').addEventListener('click', async () => {
     .filter(Boolean);
 
   try {
+    const file = $('sharePhoto')?.files?.[0];
+    const image = await readResizedImage(file);
     await api('/posts', {
       method: 'POST',
       body: {
         title: $('shareTitle').value,
         exercises,
-        caption: $('shareNote').value
+        caption: $('shareNote').value,
+        image
       }
     });
     ['shareTitle', 'shareExercises', 'shareNote'].forEach((id) => ($(id).value = ''));
+    if ($('sharePhoto')) $('sharePhoto').value = '';
     say('Shared!');
     loadFeed();
   } catch (e) {

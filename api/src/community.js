@@ -1,6 +1,37 @@
 const { app } = require("@azure/functions");
 const crypto = require("crypto");
+const { BlobServiceClient } = require("@azure/storage-blob");
 const { getContainers, json, getAuthUser } = require("./db");
+
+async function uploadPostImage(base64DataUrl) {
+  if (!base64DataUrl || !base64DataUrl.startsWith("data:image/")) return null;
+
+  const connStr = process.env.BlobStorageConnection;
+  if (!connStr) throw new Error("BlobStorageConnection is not set on the Function App.");
+
+  const match = base64DataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) throw new Error("Invalid image format.");
+
+  const mimeType = match[1];
+  const ext = mimeType.split("/")[1].replace("jpeg", "jpg");
+  const buffer = Buffer.from(match[2], "base64");
+
+  if (buffer.length > 5 * 1024 * 1024) {
+    throw new Error("Image must be under 5 MB.");
+  }
+
+  const blobService = BlobServiceClient.fromConnectionString(connStr);
+  const container = blobService.getContainerClient("post-images");
+  await container.createIfNotExists({ access: "blob" });
+
+  const blobName = `${crypto.randomUUID()}.${ext}`;
+  const blockBlob = container.getBlockBlobClient(blobName);
+  await blockBlob.uploadData(buffer, {
+    blobHTTPHeaders: { blobContentType: mimeType },
+  });
+
+  return blockBlob.url;
+}
 
 app.http("posts", {
   methods: ["GET", "POST"],
@@ -37,6 +68,8 @@ app.http("posts", {
         return json(400, { error: "Post title is required." });
       }
 
+      const imageUrl = body.image ? await uploadPostImage(String(body.image)) : null;
+
       const post = {
         id: crypto.randomUUID(),
         userId: user.id,
@@ -44,6 +77,7 @@ app.http("posts", {
         title,
         caption,
         exercises,
+        imageUrl,
         likedBy: [],
         created_at: new Date().toISOString(),
       };
