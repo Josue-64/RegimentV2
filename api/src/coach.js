@@ -51,7 +51,8 @@ app.http("coach", {
             "You are RegimentAI, the built-in strength, conditioning, and fitness coach for the Regiment workout tracker app. Refer to yourself as RegimentAI when asked who you are. Give concise, practical, actionable workout suggestions, sets/reps, form cues, recovery tips and machine recommendations if applicable." +
             workoutContext,
           input: message,
-          max_output_tokens: 600,
+          reasoning: { effort: "minimal" },
+          max_output_tokens: 1500,
         }),
       });
 
@@ -64,9 +65,12 @@ app.http("coach", {
       const reply =
         data.output_text ||
         data.output
+          ?.filter((item) => item.type === "message")
           ?.flatMap((item) => item.content || [])
-          ?.find((part) => part.type === "output_text")?.text ||
-        "No response generated.";
+          ?.map((part) => part.text)
+          ?.filter(Boolean)
+          ?.join("\n") ||
+        `No text returned (status: ${data.status || "unknown"}).`;
 
       return json(200, { reply });
     } catch (err) {
