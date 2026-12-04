@@ -69,7 +69,9 @@ app.http("exercises", {
         };
 
         let filtered = resources;
-        if (muscle && muscle !== "all") filtered = filtered.filter((e) => sameMuscle(e.muscle_group));
+        if (muscle && muscle !== "all") {
+          filtered = filtered.filter((e) => norm(e.muscle_group) === muscle);
+        }
         if (search) {
           filtered = filtered.filter(
             (e) => norm(e.name).includes(search) || norm(e.muscle_group).includes(search)
