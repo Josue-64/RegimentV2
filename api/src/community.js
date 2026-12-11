@@ -2,7 +2,6 @@ const { app } = require("@azure/functions");
 const crypto = require("crypto");
 const { BlobServiceClient } = require("@azure/storage-blob");
 const { getContainers, json, getAuthUser } = require("./db");
-const { text, optionalText, array } = require("./validation");
 
 async function uploadPostImage(base64DataUrl) {
   if (!base64DataUrl || !base64DataUrl.startsWith("data:image/")) return null;
@@ -61,10 +60,9 @@ app.http("posts", {
       if (!user) return json(401, { error: "Sign in required to share a post." });
 
       const body = await request.json().catch(() => ({}));
-      const title = text(body.title, "Post title", 100, { required: true });
-      const caption = optionalText(body.caption, "Caption", 500);
-      const exercises = array(body.exercises, "Exercises", 20)
-        .map((exercise) => text(typeof exercise === "string" ? exercise : exercise?.name, "Exercise name", 100));
+      const title = String(body.title || "").trim();
+      const caption = String(body.caption || "").trim();
+      const exercises = Array.isArray(body.exercises) ? body.exercises : [];
 
       if (!title) {
         return json(400, { error: "Post title is required." });
@@ -86,7 +84,6 @@ app.http("posts", {
       await posts.items.create(post);
       return json(201, { ...post, likes: 0, liked: false });
     } catch (err) {
-      if (err.statusCode === 400) return json(400, { error: err.message });
       return json(500, { error: err.message });
     }
   },

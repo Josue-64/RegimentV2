@@ -13,9 +13,9 @@ function renderRows() {
       <div class="exerciseDetails">${esc([getMuscle(r.exercise), r.exercise.machine].filter(Boolean).join(' · '))}</div>
       ${r.last ? `<div class="exerciseDetails">Last time: ${esc(r.last.weight)} × ${esc(r.last.sets)} sets × ${esc(r.last.reps)} reps</div>` : ''}
       <div class="logInputs">
-        <label class="logField"><span>Weight</span><input type="number" min="0" max="10000" step="any" data-f="weight" value="${esc(r.weight)}"></label>
-        <label class="logField"><span>Sets</span><input type="number" min="1" max="100" step="1" data-f="sets" value="${esc(r.sets)}"></label>
-        <label class="logField"><span>Reps</span><input type="number" min="1" max="1000" step="1" data-f="reps" value="${esc(r.reps)}"></label>
+        <label class="logField"><span>Weight</span><input type="number" min="0" step="any" data-f="weight" value="${esc(r.weight)}"></label>
+        <label class="logField"><span>Sets</span><input type="number" min="0" step="1" data-f="sets" value="${esc(r.sets)}"></label>
+        <label class="logField"><span>Reps</span><input type="number" min="0" step="1" data-f="reps" value="${esc(r.reps)}"></label>
       </div>
       <button type="button" class="smallBtn removeBtn" data-swap="${i}" style="margin-top:8px">Machine busy? Swap</button>
       ${r.alts ? `<div class="altRow">${r.alts.length

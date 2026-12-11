@@ -1,7 +1,6 @@
 const { app } = require("@azure/functions");
 const crypto = require("crypto");
 const { getContainers, json, getAuthUser } = require("./db");
-const { text, optionalText, array, finiteNumber } = require("./validation");
 
 app.http("logs", {
   methods: ["GET", "POST"],
@@ -27,15 +26,9 @@ app.http("logs", {
       }
 
       const body = await request.json().catch(() => ({}));
-      const title = text(body.title || "Workout Session", "Log title", 100, { required: true });
-      const notes = optionalText(body.notes, "Notes", 500);
-      const sets = array(body.sets, "Sets", 50).map((set) => ({
-        exerciseId: text(set?.exerciseId, "Exercise ID", 100),
-        exercise: text(set?.exercise || set?.name, "Exercise name", 100, { required: true }),
-        weight: finiteNumber(set?.weight, "Weight", { min: 0, max: 10000 }),
-        sets: finiteNumber(set?.sets, "Set count", { min: 1, max: 100, integer: true }),
-        reps: finiteNumber(set?.reps, "Rep count", { min: 1, max: 1000, integer: true }),
-      }));
+      const title = String(body.title || "Workout Session").trim();
+      const notes = String(body.notes || "").trim();
+      const sets = Array.isArray(body.sets) ? body.sets : [];
 
       if (sets.length === 0) {
         return json(400, { error: "At least one set is required to log a workout." });
@@ -53,7 +46,6 @@ app.http("logs", {
       await logs.items.create(entry);
       return json(201, entry);
     } catch (err) {
-      if (err.statusCode === 400) return json(400, { error: err.message });
       return json(500, { error: err.message });
     }
   },
