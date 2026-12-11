@@ -1,5 +1,6 @@
 const { app } = require("@azure/functions");
 const { getContainers, json, getAuthUser } = require("./db");
+const { text } = require("./validation");
 
 app.http("coach", {
   methods: ["POST"],
@@ -11,8 +12,7 @@ app.http("coach", {
       if (!user) return json(401, { error: "Sign in required to use RegimentAI." });
 
       const body = await request.json().catch(() => ({}));
-      const message = String(body.message || "").trim();
-      if (!message) return json(400, { error: "Please enter a question or goal." });
+      const message = text(body.message, "Coach prompt", 1000, { required: true });
 
       const endpoint = (process.env.AZURE_OPENAI_ENDPOINT || "").trim();
       const apiKey = process.env.AZURE_OPENAI_KEY;
@@ -100,6 +100,7 @@ app.http("coach", {
 
       return json(200, { reply });
     } catch (err) {
+      if (err.statusCode === 400) return json(400, { error: err.message });
       return json(500, { error: err.message });
     }
   },

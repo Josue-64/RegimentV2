@@ -32,7 +32,7 @@
         <h2>Exercise Catalog</h2>
 
         <div class="filters">
-          <input type="text" id="searchBox" placeholder="Search exercises...">
+          <input type="text" id="searchBox" placeholder="Search exercises..." maxlength="100">
           <select id="muscleFilter">
             <option value="All">All muscles</option>
             <option value="Chest">Chest</option>
@@ -49,9 +49,9 @@
         <h2 class="customTitle">Add Custom Exercise</h2>
 
         <div class="customForm">
-          <input type="text" id="customName" placeholder="Exercise name">
-          <input type="text" id="customMachine" placeholder="Machine type (ex: Cable, Barbell)">
-          <input type="text" id="customGrip" placeholder="Attachment / grip (ex: Rope, Wide grip)">
+          <input type="text" id="customName" placeholder="Exercise name" maxlength="100">
+          <input type="text" id="customMachine" placeholder="Machine type (ex: Cable, Barbell)" maxlength="100">
+          <input type="text" id="customGrip" placeholder="Attachment / grip (ex: Rope, Wide grip)" maxlength="100">
           <select id="customMuscle">
             <option value="Chest">Chest</option>
             <option value="Back">Back</option>
@@ -68,7 +68,7 @@
       <section class="builderBox">
         <h2>Your Workout</h2>
 
-        <input type="text" id="workoutName" placeholder="Workout name (ex: Push Day)">
+        <input type="text" id="workoutName" placeholder="Workout name (ex: Push Day)" maxlength="100">
 
         <div id="routineList"></div>
 
@@ -79,7 +79,7 @@
 
     <section class="postBox">
   <h2>Ask RegimentAI For Advice</h2>
-  <input type="text" id="coachPrompt" placeholder="Ask for a workout plan, form tip, or recovery advice..." aria-label="Ask AI Coach">
+  <input type="text" id="coachPrompt" placeholder="Ask for a workout plan, form tip, or recovery advice..." aria-label="Ask AI Coach" maxlength="1000">
   <button type="button" id="coachBtn" class="button">Ask Coach</button>
   <p id="coachReply" class="postNote" style="white-space: pre-wrap; margin-top: 12px;"></p>
 </section>

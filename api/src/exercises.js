@@ -1,6 +1,7 @@
 const { app } = require("@azure/functions");
 const crypto = require("crypto");
 const { getContainers, json, getAuthUser } = require("./db");
+const { text, optionalText } = require("./validation");
 
 const DEFAULT_EXERCISES = [
   { name: "Barbell Bench Press", muscle_group: "Chest" },
@@ -63,8 +64,8 @@ app.http("exercises", {
 
         const norm = (v) => String(v || "").trim().toLowerCase();
         // The page sends ?muscle=<group>&q=<text>; "search" is still accepted too
-        const search = norm(request.query.get("search") || request.query.get("q"));
-        const muscle = norm(request.query.get("muscle"));
+        const search = optionalText(request.query.get("search") || request.query.get("q"), "Search", 100).toLowerCase();
+        const muscle = optionalText(request.query.get("muscle"), "Muscle filter", 50).toLowerCase();
         const ARMS = ["arms", "biceps", "triceps"]; // older custom exercises may be saved as Biceps/Triceps
         const LEGS = ["legs", "quads", "hamstrings", "glutes", "calves"]; // older custom exercises may be saved as Quads/Hamstrings/Glutes/Calves
         const sameMuscle = (group) => {
@@ -85,11 +86,8 @@ app.http("exercises", {
       }
 
       const body = await request.json().catch(() => ({}));
-      const name = String(body.name || "").trim();
-      const muscle_group = String(body.muscle_group || "").trim();
-      if (!name || !muscle_group) {
-        return json(400, { error: "Exercise name and muscle group are required." });
-      }
+      const name = text(body.name, "Exercise name", 100, { required: true });
+      const muscle_group = text(body.muscle_group || body.muscle, "Muscle group", 50, { required: true });
 
       const item = {
         id: crypto.randomUUID(),
@@ -100,6 +98,7 @@ app.http("exercises", {
       await exercises.items.create(item);
       return json(201, item);
     } catch (err) {
+      if (err.statusCode === 400) return json(400, { error: err.message });
       return json(500, { error: err.message });
     }
   },

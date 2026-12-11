@@ -26,14 +26,14 @@
 
     <section class="postBox">
       <h2>Share a Workout</h2>
-      <input type="text" id="shareTitle" placeholder="Workout name (ex: Leg Day)" aria-label="Workout name">
-      <input type="text" id="shareExercises" placeholder="Exercises, separated by commas" aria-label="Exercises">
-      <input type="text" id="shareNote" placeholder="Anything to add? (optional)" aria-label="Optional note">
+      <input type="text" id="shareTitle" placeholder="Workout name (ex: Leg Day)" aria-label="Workout name" maxlength="100">
+      <input type="text" id="shareExercises" placeholder="Exercises, separated by commas" aria-label="Exercises" maxlength="2000">
+      <input type="text" id="shareNote" placeholder="Anything to add? (optional)" aria-label="Optional note" maxlength="500">
       <input type="file" id="sharePhoto" accept="image/*" aria-label="Upload workout photo">
       <button type="button" id="shareBtn" class="button">Share</button>
     </section>
 
-    <input type="text" id="searchBar" class="searchBar" placeholder="Search workouts or people..." aria-label="Search workouts or people">
+    <input type="text" id="searchBar" class="searchBar" placeholder="Search workouts or people..." aria-label="Search workouts or people" maxlength="100">
 
     <section id="feed" aria-label="Community workout posts"></section>
   </main>

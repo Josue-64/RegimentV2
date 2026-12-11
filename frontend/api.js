@@ -19,6 +19,28 @@ async function getApiBase() {
 }
 
 async function api(path, { method = 'GET', body } = {}) {
+  if (body) {
+    const payload = JSON.stringify(body);
+    if (payload.length > 64 * 1024) throw new Error('Request is too large. Please shorten your input.');
+
+    const dangerousText = /(<\s*script\b|<\/?\s*(iframe|object|embed)\b|javascript\s*:|data\s*:\s*text\/html|on\w+\s*=|(?:<\?php)|(?:\beval\s*\(|new\s+Function\s*\(|<%)/i;
+    const sqlInjection = /(?:\bunion\s+(?:all\s+)?select\b|(?:;\s*)(?:drop|alter|truncate|delete|insert|update)\b|--(?:\s|$)|\/\*|\b(?:or|and)\s+\d+\s*=\s*\d+)/i;
+    function inspect(value, key) {
+      if (typeof value === 'string') {
+        if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value)) {
+          throw new Error('Input contains unsupported control characters.');
+        }
+        if (key !== 'password' && (dangerousText.test(value) || sqlInjection.test(value))) {
+          throw new Error('Input contains content that is not allowed.');
+        }
+      } else if (Array.isArray(value)) {
+        value.forEach((item) => inspect(item));
+      } else if (value && typeof value === 'object') {
+        Object.entries(value).forEach(([childKey, childValue]) => inspect(childValue, childKey));
+      }
+    }
+    inspect(body);
+  }
   const base = await getApiBase();
   if (!base) {
     throw new Error('API_BASE is not set. Add it to the Web App settings (ending in /api).');

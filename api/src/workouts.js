@@ -1,6 +1,7 @@
 const { app } = require("@azure/functions");
 const crypto = require("crypto");
 const { getContainers, json, getAuthUser } = require("./db");
+const { text, optionalText, array } = require("./validation");
 
 app.http("workouts", {
   methods: ["GET", "POST"],
@@ -26,9 +27,16 @@ app.http("workouts", {
       }
 
       const body = await request.json().catch(() => ({}));
-      const title = String(body.title || "").trim();
-      const notes = String(body.notes || "").trim();
-      const exercises = Array.isArray(body.exercises) ? body.exercises : [];
+      const title = text(body.title || body.name, "Workout title", 100, { required: true });
+      const notes = optionalText(body.notes, "Notes", 500);
+      const exercises = array(body.exercises, "Exercises", 50).map((exercise) => ({
+        id: text(exercise?.id, "Exercise ID", 100),
+        name: text(exercise?.name, "Exercise name", 100, { required: true }),
+        muscle_group: optionalText(exercise?.muscle_group || exercise?.muscle, "Muscle group", 50),
+        muscle: optionalText(exercise?.muscle_group || exercise?.muscle, "Muscle", 50),
+        machine: optionalText(exercise?.machine, "Machine", 100),
+        grip: optionalText(exercise?.grip, "Grip", 100),
+      }));
 
       if (!title || exercises.length === 0) {
         return json(400, { error: "Workout title and at least one exercise are required." });
@@ -45,6 +53,7 @@ app.http("workouts", {
       await workouts.items.create(workout);
       return json(201, workout);
     } catch (err) {
+      if (err.statusCode === 400) return json(400, { error: err.message });
       return json(500, { error: err.message });
     }
   },

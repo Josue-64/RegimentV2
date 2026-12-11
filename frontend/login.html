@@ -24,9 +24,9 @@
     <section class="postBox loginBox">
       <h2 id="formTitle">Sign In</h2>
 
-      <input type="text" id="displayName" placeholder="Display name" aria-label="Display name" hidden>
-      <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username">
-      <input type="password" id="password" placeholder="Password (8+ characters)" aria-label="Password" autocomplete="current-password">
+      <input type="text" id="displayName" placeholder="Display name" aria-label="Display name" maxlength="50" hidden>
+      <input type="email" id="username" placeholder="Email" aria-label="Email" autocomplete="username" maxlength="254">
+      <input type="password" id="password" placeholder="Password (6+ characters)" aria-label="Password" autocomplete="current-password" maxlength="128">
 
       <button type="button" id="submitBtn" class="button loginBtn">Sign In</button>
       <p id="message" class="loginHint"></p>

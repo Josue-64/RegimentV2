@@ -48,7 +48,10 @@ function getContainers() {
 function json(status, body) {
   return {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
     body: JSON.stringify(body),
   };
 }

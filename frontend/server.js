@@ -22,7 +22,14 @@ http
 
     // Keep the /config endpoint so your frontend can fetch API_BASE from Azure App Settings
     if (urlPath === "/config") {
-      response.writeHead(200, { "Content-Type": "application/json" });
+      response.writeHead(200, {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+      });
       response.end(JSON.stringify({ apiBase: process.env.API_BASE || "" }));
       return;
     }
@@ -47,7 +54,13 @@ http
         response.end("Not found: " + urlPath);
         return;
       }
-      response.writeHead(200, { "Content-Type": contentType });
+      response.writeHead(200, {
+        "Content-Type": contentType,
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+      });
       response.end(contents);
     });
   })
